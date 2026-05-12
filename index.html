@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>나의 대시보드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+<style>
+:root{--font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;--border-radius-lg:12px;--border-radius-md:8px;--color-background-primary:#ffffff;--color-background-secondary:#f5f4fe;--color-text-secondary:#6b7280;--color-border-tertiary:#e5e7eb;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);background:#f8f7ff;min-height:100vh;padding:1.5rem 1rem;}
+.app{max-width:680px;margin:0 auto;}
+.nav{display:flex;gap:3px;margin-bottom:1.5rem;padding:4px;background:var(--color-background-secondary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);}
+.nav-btn{flex:1;height:40px;border:none;background:transparent;border-radius:var(--border-radius-md);font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .18s;color:var(--color-text-secondary);}
+.nav-btn .nb-emoji{font-size:15px;line-height:1;}
+.nav-btn:hover:not(.active){background:var(--color-background-primary);}
+.nav-btn.active.tab-todo{background:#534AB7;color:#fff;}
+.nav-btn.active.tab-portfolio{background:#0D7A5F;color:#fff;}
+.nav-btn.active.tab-calendar{background:#1A6FB5;color:#fff;}
+.nav-btn.active.tab-library{background:#8C520A;color:#fff;}
+.nav-btn.active.tab-works{background:#A0295A;color:#fff;}
+.page{display:none;}.page.active{display:block;}
+.sec-title{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem;display:flex;align-items:center;gap:5px;}
+.card{background:var(--color-background-primary);border:1px solid #CECBF6;border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem;}
+.field-row{margin-bottom:.75rem;}
+.field-label{font-size:12px;color:#7F77DD;font-weight:500;margin-bottom:4px;}
+.field-val{font-size:14px;color:#3C3489;line-height:1.6;white-space:pre-wrap;word-break:break-word;}
+.editable-area{width:100%;border:1.5px solid #CECBF6;border-radius:var(--border-radius-md);padding:8px 10px;font-size:14px;color:#3C3489;background:#FAFAFE;outline:none;resize:vertical;line-height:1.6;min-height:60px;font-family:var(--font-sans);}
+.editable-area:focus{border-color:#534AB7;}
+.editable-area::placeholder{color:#AFA9EC;}
+.field-input{width:100%;height:36px;border:1.5px solid #CECBF6;border-radius:var(--border-radius-md);padding:0 10px;font-size:14px;color:#3C3489;background:#FAFAFE;outline:none;font-family:var(--font-sans);}
+.field-input:focus{border-color:#534AB7;}
+.field-input::placeholder{color:#AFA9EC;}
+.btn-ghost{height:30px;padding:0 11px;border:1px solid #CECBF6;background:transparent;color:#7F77DD;border-radius:var(--border-radius-md);font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:all .15s;}
+.btn-ghost:hover{background:#EEEDFE;color:#534AB7;}
+.btn-icon{width:27px;height:27px;border:none;background:transparent;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s;}
+.btn-icon i{font-size:14px;color:#AFA9EC;}
+.btn-icon:hover{background:#EEEDFE;}
+.btn-icon:hover i{color:#534AB7;}
+.btn-icon.del:hover i{color:#D85A30;}
+.tag{display:inline-flex;align-items:center;gap:3px;background:#EEEDFE;border:1px solid #CECBF6;border-radius:99px;padding:2px 9px;font-size:11px;color:#534AB7;font-weight:500;}
+.tag-green{background:#EAF3DE;border-color:#C0DD97;color:#3B6D11;}
+.tag-amber{background:#FAEEDA;border-color:#FAC775;color:#854F0B;}
+.notepad-wrap{background:#FFFDE7;border:1.5px solid #E8E0A0;border-radius:var(--border-radius-lg);overflow:hidden;margin-bottom:1rem;}
+.notepad-header{background:#FFF176;border-bottom:2px solid #F9E44A;padding:10px 16px;display:flex;align-items:center;gap:8px;}
+.notepad-header-date{font-size:11px;color:#9A8200;margin-left:auto;}
+.notepad-body{position:relative;padding:10px 14px 10px 42px;}
+.nd-holes{display:flex;flex-direction:column;gap:20px;position:absolute;left:16px;top:14px;}
+.nd-hole{width:11px;height:11px;border-radius:50%;background:#FAEDB0;border:1.5px solid #D4CC90;}
+.notepad-todo-row{display:flex;align-items:center;min-height:38px;border-bottom:1.5px solid rgba(200,180,0,.15);gap:8px;}
+.notepad-todo-row:last-child{border-bottom:none;}
+.notepad-todo-row input[type="checkbox"]{width:15px;height:15px;accent-color:#534AB7;cursor:pointer;flex-shrink:0;}
+.notepad-todo-input{flex:1;background:transparent;border:none;outline:none;font-size:14px;color:#4A3B00;font-family:var(--font-sans);}
+.notepad-todo-input.done{text-decoration:line-through;color:#B8A830;}
+.nd-del{opacity:0;transition:opacity .12s;}
+.notepad-todo-row:hover .nd-del{opacity:1;}
+.notepad-add-row{display:flex;align-items:center;gap:8px;padding:8px 0 2px;border-top:1.5px dashed rgba(200,180,0,.25);margin-top:2px;}
+.notepad-add-row input{flex:1;background:transparent;border:none;outline:none;font-size:14px;color:#4A3B00;font-family:var(--font-sans);}
+.notepad-add-row input::placeholder{color:#C8A820;opacity:.75;}
+.notepad-add-btn{height:28px;padding:0 12px;border:none;background:#534AB7;color:#fff;border-radius:var(--border-radius-md);font-size:12px;cursor:pointer;}
+.notepad-footer{display:flex;gap:14px;padding:7px 14px 8px 42px;border-top:1px solid rgba(200,180,0,.2);background:#FFF9C4;}
+.notepad-footer span{font-size:11px;color:#9A8200;}
+.notepad-footer b{color:#534AB7;font-weight:500;}
+.date-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;gap:8px;}
+.date-nav-btn{width:30px;height:30px;border:1.5px solid #E8E0A0;background:#FFF9C4;border-radius:var(--border-radius-md);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;color:#7A6800;transition:all .15s;flex-shrink:0;}
+.date-nav-btn:hover{background:#FFF176;border-color:#F9E44A;}
+.date-nav-center{flex:1;text-align:center;}
+.date-nav-label{font-size:14px;font-weight:500;color:#4A3B00;}
+.date-nav-sub{font-size:11px;color:#9A8200;margin-top:1px;}
+.date-nav-today{font-size:11px;color:#534AB7;cursor:pointer;text-decoration:underline;background:none;border:none;font-family:var(--font-sans);}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+.cal-title{font-size:16px;font-weight:500;color:#0C447C;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:.5rem;}
+.cal-dow{text-align:center;font-size:11px;color:#AFA9EC;font-weight:500;padding:4px 0;}
+.cal-day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--border-radius-md);font-size:13px;color:#3C3489;cursor:pointer;border:1.5px solid transparent;transition:all .15s;position:relative;}
+.cal-day:hover{background:#EEEDFE;}
+.cal-day.other-month{color:#AFA9EC;}
+.cal-day.today{background:#1A6FB5;color:#fff;font-weight:500;}
+.cal-day.selected-date{border-color:#534AB7;background:#EEEDFE;}
+.cal-day.today.selected-date{background:#1A6FB5;border-color:#AFA9EC;}
+.cal-day.has-todo::before{content:'';width:5px;height:5px;background:#FAC775;border-radius:50%;position:absolute;top:3px;right:4px;}
+.cal-day.has-event::after{content:'';width:5px;height:5px;background:#378ADD;border-radius:50%;position:absolute;bottom:3px;}
+.cal-day.today.has-event::after{background:#B5D4F4;}
+.event-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--border-radius-md);border:1px solid #B5D4F4;margin-bottom:6px;background:#EEF5FB;}
+.event-dot{width:7px;height:7px;border-radius:50%;background:#378ADD;flex-shrink:0;}
+.todo-dot{width:7px;height:7px;border-radius:50%;background:#FAC775;flex-shrink:0;}
+.portfolio-item{border:1px solid #9FE1CB;border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:.75rem;background:#F4FBF8;}
+.shelf-section{margin-bottom:1.5rem;}
+.shelf{background:#F5F0E8;border-radius:var(--border-radius-md);padding:14px 14px 0;border:1px solid #DDD5C0;}
+.shelf-floor{height:10px;background:#C8B89A;border-radius:0 0 6px 6px;margin:0 -1px;border:1px solid #B8A88A;border-top:none;}
+.books-row{display:flex;align-items:flex-end;gap:6px;min-height:110px;flex-wrap:wrap;}
+.book-spine{width:50px;border-radius:3px 5px 5px 3px;cursor:grab;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;transition:transform .15s,opacity .15s;position:relative;overflow:hidden;flex-shrink:0;user-select:none;}
+.book-spine:hover{transform:translateY(-6px);}
+.book-spine.dragging{opacity:.35;cursor:grabbing;}
+.book-spine.drag-over{outline:2px dashed #8C520A;outline-offset:3px;}
+.book-spine img{width:100%;height:100%;object-fit:cover;border-radius:3px 5px 5px 3px;position:absolute;inset:0;pointer-events:none;}
+.book-spine-label{position:relative;z-index:1;writing-mode:vertical-rl;font-size:10px;font-weight:500;color:rgba(255,255,255,.92);text-shadow:0 1px 2px rgba(0,0,0,.45);max-height:75px;overflow:hidden;white-space:nowrap;pointer-events:none;}
+.add-book-slot{width:50px;min-height:90px;border:2px dashed #CECBF6;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:#FAFAFE;gap:3px;transition:all .15s;flex-shrink:0;}
+.add-book-slot:hover{border-color:#8C520A;background:#FDF6EE;}
+.add-book-slot span{font-size:9px;color:#AFA9EC;}
+.book-detail-panel{background:#FFFAF3;border:1.5px solid #E8D4B0;border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem;display:none;}
+.book-detail-panel.open{display:block;}
+.book-detail-top{display:flex;gap:14px;margin-bottom:.75rem;}
+.book-detail-cover{width:68px;height:96px;border-radius:4px;object-fit:cover;flex-shrink:0;border:1px solid #DDD5C0;}
+.book-detail-cover-ph{width:68px;height:96px;border-radius:4px;background:#EDE0C8;border:1px solid #DDD5C0;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:28px;}
+.star-row{display:flex;gap:2px;margin:.35rem 0;}
+.star-btn{font-size:19px;cursor:pointer;color:#DDD;transition:color .1s;background:none;border:none;padding:0;line-height:1;}
+.star-btn.lit{color:#FAC775;}
+.review-area{width:100%;border:1.5px solid #E8D4B0;border-radius:var(--border-radius-md);padding:8px 10px;font-size:13px;color:#4A3000;background:#FFFAF3;outline:none;resize:vertical;line-height:1.6;min-height:72px;font-family:var(--font-sans);}
+.review-area:focus{border-color:#8C520A;}
+.review-area::placeholder{color:#C8A870;}
+.writing-item{border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:.75rem;background:#FFF0F5;border:1.5px solid #F4C0D1;}
+.writing-item-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:.5rem;}
+.writing-title{font-size:15px;font-weight:500;color:#6B0030;}
+.writing-genre-badge{font-size:11px;font-weight:500;padding:2px 10px;border-radius:99px;flex-shrink:0;}
+.writing-bar-wrap{height:5px;background:#F9D0E0;border-radius:99px;margin-top:8px;overflow:hidden;}
+.writing-bar{height:100%;background:#D4537E;border-radius:99px;transition:width .3s;}
+.writing-meta{display:flex;gap:6px;flex-wrap:wrap;margin:.5rem 0 .25rem;}
+.writing-excerpt{font-size:13px;color:#8C3050;line-height:1.6;border-left:3px solid #F4C0D1;padding-left:10px;margin-top:.5rem;font-style:italic;}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(60,40,100,.2);z-index:10;align-items:flex-start;justify-content:center;padding-top:1rem;overflow-y:auto;}
+.modal-backdrop.open{display:flex;}
+.modal{background:#fff;border:1px solid #CECBF6;border-radius:var(--border-radius-lg);padding:1.25rem;width:100%;max-width:400px;margin:1rem;}
+.modal-title{font-size:16px;font-weight:500;color:#3C3489;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;}
+.cover-upload-area{border:2px dashed #CECBF6;border-radius:var(--border-radius-md);padding:14px;text-align:center;cursor:pointer;margin-bottom:.75rem;transition:all .15s;background:#FAFAFE;}
+.cover-upload-area:hover{border-color:#534AB7;background:#EEEDFE;}
+.cover-upload-area p{font-size:12px;color:#7F77DD;}
+.cover-preview{width:66px;height:96px;object-fit:cover;border-radius:4px;border:1px solid #CECBF6;margin:0 auto 6px;display:block;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="nav">
+    <button class="nav-btn tab-todo active" onclick="showPage('todo',this)"><span class="nb-emoji">✅</span><span>To-do</span></button>
+    <button class="nav-btn tab-portfolio" onclick="showPage('portfolio',this)"><span class="nb-emoji">🌿</span><span>포트폴리오</span></button>
+    <button class="nav-btn tab-calendar" onclick="showPage('calendar',this)"><span class="nb-emoji">🗓️</span><span>캘린더</span></button>
+    <button class="nav-btn tab-library" onclick="showPage('library',this)"><span class="nb-emoji">📚</span><span>서재</span></button>
+    <button class="nav-btn tab-works" onclick="showPage('works',this)"><span class="nb-emoji">🪶</span><span>글쓰기</span></button>
+  </div>
+
+  <div id="page-todo" class="page active">
+    <div class="date-nav">
+      <button class="date-nav-btn" onclick="moveViewDate(-1)">◀</button>
+      <div class="date-nav-center">
+        <div class="date-nav-label" id="todo-date-label"></div>
+        <div class="date-nav-sub" id="todo-date-sub"></div>
+      </div>
+      <button class="date-nav-btn" onclick="moveViewDate(1)">▶</button>
+      <button class="date-nav-today" onclick="goToday()">오늘로</button>
+    </div>
+    <div class="notepad-wrap">
+      <div class="notepad-header">
+        <span style="font-size:18px;">📋</span>
+        <span style="font-size:13px;font-weight:500;color:#6D5B00;">To-do list</span>
+        <span class="notepad-header-date" id="nd-date-label"></span>
+      </div>
+      <div style="position:relative;">
+        <div class="nd-holes" id="nd-holes"></div>
+        <div class="notepad-body">
+          <div id="todo-items"></div>
+          <div class="notepad-add-row">
+            <span style="font-size:14px;flex-shrink:0;">✏️</span>
+            <input id="todo-inp" placeholder="할 일 추가..." onkeydown="if(event.key==='Enter')addTodo()" />
+            <button class="notepad-add-btn" onclick="addTodo()">+ 추가</button>
+          </div>
+        </div>
+      </div>
+      <div class="notepad-footer">
+        <span>전체 <b id="nd-total">0</b></span>
+        <span>✅ 완료 <b id="nd-done">0</b></span>
+        <span>🔥 남은 것 <b id="nd-remain">0</b></span>
+      </div>
+    </div>
+    <div id="todo-events-of-day"></div>
+  </div>
+
+  <div id="page-portfolio" class="page">
+    <div class="sec-title">🌱 기본 정보</div>
+    <div class="card" style="border-color:#9FE1CB;background:#F4FBF8;">
+      <div class="field-row"><div class="field-label" style="color:#0F6E56;">이름 / 직군</div><input class="field-input" id="pf-name" placeholder="예) 홍길동 · 작가 / 기획자" style="border-color:#9FE1CB;background:#EDFAF4;" /></div>
+      <div class="field-row"><div class="field-label" style="color:#0F6E56;">한줄 소개</div><textarea class="editable-area" id="pf-intro" rows="2" placeholder="나를 한 문장으로 소개하면?" style="border-color:#9FE1CB;background:#EDFAF4;color:#085041;"></textarea></div>
+      <div class="field-row"><div class="field-label" style="color:#0F6E56;">주요 역량</div><input class="field-input" id="pf-stack" placeholder="예) 장편소설, 에세이, 기획" style="border-color:#9FE1CB;background:#EDFAF4;" /></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;">
+      <div class="sec-title" style="margin:0;">🗂️ 프로젝트 & 경험</div>
+      <button class="btn-ghost" style="border-color:#9FE1CB;color:#0F6E56;" onclick="openModal('modal-portfolio')">+ 추가</button>
+    </div>
+    <div id="portfolio-list"></div>
+  </div>
+
+  <div id="page-calendar" class="page">
+    <div class="card" style="padding:.75rem 1rem;border-color:#B5D4F4;background:#EEF5FB;">
+      <div class="cal-header">
+        <button class="btn-ghost" style="border-color:#B5D4F4;color:#185FA5;" onclick="moveMonth(-1)">◀</button>
+        <div class="cal-title" id="cal-title"></div>
+        <button class="btn-ghost" style="border-color:#B5D4F4;color:#185FA5;" onclick="moveMonth(1)">▶</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div style="display:flex;gap:12px;font-size:11px;color:#7F77DD;padding-top:4px;">
+        <span><span style="display:inline-block;width:7px;height:7px;background:#FAC775;border-radius:50%;margin-right:4px;vertical-align:middle;"></span>할 일 있는 날</span>
+        <span><span style="display:inline-block;width:7px;height:7px;background:#378ADD;border-radius:50%;margin-right:4px;vertical-align:middle;"></span>일정 있는 날</span>
+      </div>
+    </div>
+    <div id="cal-day-detail"></div>
+  </div>
+
+  <div id="page-library" class="page">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+      <div class="sec-title" style="margin:0;">📖 나의 서재 <span style="font-size:11px;color:#AFA9EC;font-weight:400;margin-left:5px;text-transform:none;letter-spacing:0;">드래그로 순서 변경</span></div>
+      <select class="field-input" id="shelf-filter" onchange="renderLibrary()" style="width:auto;height:28px;font-size:12px;padding:0 8px;border-color:#E8D4B0;">
+        <option value="all">전체</option><option value="완독">완독</option><option value="읽는중">읽는중</option><option value="읽을 예정">읽을 예정</option>
+      </select>
+    </div>
+    <div id="book-detail-panel" class="book-detail-panel"></div>
+    <div id="library-shelves"></div>
+    <input type="file" id="cover-file-hidden" accept="image/*" style="display:none" onchange="handleCoverUpload(this)" />
+  </div>
+
+  <div id="page-works" class="page">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;">
+      <div class="sec-title" style="margin:0;">🪶 글쓰기 작업</div>
+      <button class="btn-ghost" onclick="openModal('modal-work')" style="border-color:#F4C0D1;color:#A0295A;">+ 작업 추가</button>
+    </div>
+    <div style="display:flex;gap:5px;margin-bottom:1rem;">
+      <button class="btn-ghost gf-btn" onclick="setGF('all',this)" style="background:#FFF0F5;border-color:#F4C0D1;color:#A0295A;" data-gf="all">🗒️ 전체</button>
+      <button class="btn-ghost gf-btn" onclick="setGF('소설',this)" data-gf="소설">📖 소설</button>
+      <button class="btn-ghost gf-btn" onclick="setGF('에세이',this)" data-gf="에세이">☕ 에세이</button>
+    </div>
+    <div id="work-list"></div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-portfolio">
+    <div class="modal" style="border-color:#9FE1CB;">
+      <div class="modal-title" style="color:#0D7A5F;">🌿 프로젝트 추가 <button class="btn-icon" onclick="closeModal('modal-portfolio')" aria-label="닫기"><i class="ti ti-x"></i></button></div>
+      <div class="field-row"><div class="field-label">프로젝트명</div><input class="field-input" id="m-pf-title" placeholder="프로젝트 이름" /></div>
+      <div class="field-row"><div class="field-label">기간</div><input class="field-input" id="m-pf-period" placeholder="예) 2024.03 ~ 2024.08" /></div>
+      <div class="field-row"><div class="field-label">목적 / 배경</div><textarea class="editable-area" id="m-pf-goal" rows="2" placeholder="왜 만들었나요?"></textarea></div>
+      <div class="field-row"><div class="field-label">나의 기여도 & 역할</div><textarea class="editable-area" id="m-pf-contrib" rows="2" placeholder="내가 담당한 부분"></textarea></div>
+      <div class="field-row"><div class="field-label">성과 / 결과</div><textarea class="editable-area" id="m-pf-result" rows="2" placeholder="수치, 독자 수, 수상 내역 등"></textarea></div>
+      <div class="field-row"><div class="field-label">장르 / 분류</div><input class="field-input" id="m-pf-tech" placeholder="예) 장편소설, 에세이집" /></div>
+      <div class="field-row"><div class="field-label">상태</div><select class="field-input" id="m-pf-status"><option value="완료">완료</option><option value="진행중">진행중</option><option value="계획">계획</option></select></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:1rem;">
+        <button class="btn-ghost" onclick="closeModal('modal-portfolio')">취소</button>
+        <button class="btn-ghost" style="background:#0D7A5F;color:#fff;border-color:#0D7A5F;" onclick="savePortfolio()">✓ 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-event">
+    <div class="modal" style="border-color:#B5D4F4;">
+      <div class="modal-title" style="color:#1A6FB5;">🗓️ 일정 추가 <button class="btn-icon" onclick="closeModal('modal-event')" aria-label="닫기"><i class="ti ti-x"></i></button></div>
+      <div class="field-row"><div class="field-label">일정 내용</div><input class="field-input" id="m-ev-text" placeholder="일정 내용" /></div>
+      <div class="field-row"><div class="field-label">날짜</div><input class="field-input" type="date" id="m-ev-date" /></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:1rem;">
+        <button class="btn-ghost" onclick="closeModal('modal-event')">취소</button>
+        <button class="btn-ghost" style="background:#1A6FB5;color:#fff;border-color:#1A6FB5;" onclick="saveEvent()">✓ 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-book">
+    <div class="modal" style="border-color:#E8D4B0;">
+      <div class="modal-title" style="color:#8C520A;">📚 책 추가 <button class="btn-icon" onclick="closeModal('modal-book');pendingCover=null;" aria-label="닫기"><i class="ti ti-x"></i></button></div>
+      <div id="cover-upload-ui" class="cover-upload-area" onclick="triggerCoverPick()" role="button" tabindex="0" style="border-color:#E8D4B0;background:#FFFAF3;">
+        <span style="font-size:28px;display:block;margin-bottom:4px;">📸</span>
+        <p style="color:#8C520A;">표지 이미지 클릭해서 업로드</p>
+      </div>
+      <div class="field-row"><div class="field-label">책 제목</div><input class="field-input" id="m-bk-title" placeholder="책 제목" /></div>
+      <div class="field-row"><div class="field-label">저자</div><input class="field-input" id="m-bk-author" placeholder="저자" /></div>
+      <div class="field-row"><div class="field-label">상태</div><select class="field-input" id="m-bk-status"><option value="읽는중">읽는중</option><option value="완독">완독</option><option value="읽을 예정">읽을 예정</option></select></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:1rem;">
+        <button class="btn-ghost" onclick="closeModal('modal-book');pendingCover=null;">취소</button>
+        <button class="btn-ghost" style="background:#8C520A;color:#fff;border-color:#8C520A;" onclick="saveBook()">✓ 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-work">
+    <div class="modal" style="border-color:#F4C0D1;">
+      <div class="modal-title" style="color:#A0295A;">🪶 글쓰기 작업 추가 <button class="btn-icon" onclick="closeModal('modal-work')" aria-label="닫기"><i class="ti ti-x"></i></button></div>
+      <div class="field-row"><div class="field-label">제목</div><input class="field-input" id="m-wk-title" placeholder="작품 또는 작업 제목" /></div>
+      <div class="field-row"><div class="field-label">장르</div><select class="field-input" id="m-wk-cat"><option value="소설">소설</option><option value="에세이">에세이</option></select></div>
+      <div class="field-row"><div class="field-label">진행률 (%)</div><input class="field-input" type="number" id="m-wk-pct" min="0" max="100" value="0" /></div>
+      <div class="field-row"><div class="field-label">목표 분량</div><input class="field-input" id="m-wk-target" placeholder="예) 200매, 15,000자" /></div>
+      <div class="field-row"><div class="field-label">현재 고민 / 메모</div><input class="field-input" id="m-wk-desc" placeholder="현재 어디서 막혔는지 등" /></div>
+      <div class="field-row"><div class="field-label">작업 중인 구절</div><textarea class="editable-area" id="m-wk-excerpt" rows="3" placeholder="인상적인 구절, 초고 스니펫..."></textarea></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:1rem;">
+        <button class="btn-ghost" onclick="closeModal('modal-work')">취소</button>
+        <button class="btn-ghost" style="background:#A0295A;color:#fff;border-color:#A0295A;" onclick="saveWork()">✓ 저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SPINE_COLORS=['#7F77DD','#AFA9EC','#534AB7','#9FE1CB','#1D9E75','#D4537E','#FAC775','#F0997B','#85B7EB','#C0DD97','#B4B2A9','#ED93B1'];
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function isoDate(d){return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function fmtDate(iso){const[y,m,d]=iso.split('-');return`${y}년 ${+m}월 ${+d}일`;}
+function dayName(iso){return['일','월','화','수','목','금','토'][new Date(iso).getDay()]+'요일';}
+
+const todoStore={};
+let todoNextId=10;
+const realToday=isoDate(new Date());
+let viewDateIso=realToday;
+todoStore[realToday]=[{id:1,text:'오늘 할 일을 추가해보세요',done:false}];
+
+function getTodos(iso){return todoStore[iso]||[];}
+function setTodos(iso,arr){todoStore[iso]=arr;}
+
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function moveViewDate(delta){const d=new Date(viewDateIso);d.setDate(d.getDate()+delta);viewDateIso=isoDate(d);renderTodoPage();}
+function goToday(){viewDateIso=realToday;renderTodoPage();}
+
+function renderTodoPage(){
+  const isToday=viewDateIso===realToday;
+  const d=new Date(viewDateIso);
+  document.getElementById('todo-date-label').textContent=fmtDate(viewDateIso)+' '+['일','월','화','수','목','금','토'][d.getDay()]+'요일';
+  document.getElementById('todo-date-sub').textContent=isToday?'오늘':(viewDateIso<realToday?'지난 날':'다가오는 날');
+  document.getElementById('nd-date-label').textContent=viewDateIso;
+  renderTodos();renderTodoEvents();
+}
+
+function addTodo(){
+  const v=document.getElementById('todo-inp').value.trim();if(!v)return;
+  const arr=getTodos(viewDateIso);arr.push({id:todoNextId++,text:v,done:false});
+  setTodos(viewDateIso,arr);document.getElementById('todo-inp').value='';renderTodos();renderCal();
+}
+function toggleTodo(id){const arr=getTodos(viewDateIso);const t=arr.find(x=>x.id===id);if(t)t.done=!t.done;setTodos(viewDateIso,arr);renderTodos();}
+function delTodo(id){setTodos(viewDateIso,getTodos(viewDateIso).filter(x=>x.id!==id));renderTodos();renderCal();}
+function editTodo(id,val){const arr=getTodos(viewDateIso);const t=arr.find(x=>x.id===id);if(t)t.text=val;setTodos(viewDateIso,arr);}
+
+function renderTodos(){
+  const todos=getTodos(viewDateIso);
+  const done=todos.filter(t=>t.done).length;
+  document.getElementById('nd-total').textContent=todos.length;
+  document.getElementById('nd-done').textContent=done;
+  document.getElementById('nd-remain').textContent=todos.length-done;
+  const hc=Math.max(4,todos.length+2);
+  document.getElementById('nd-holes').innerHTML=Array.from({length:hc},()=>`<div class="nd-hole"></div>`).join('');
+  const el=document.getElementById('todo-items');
+  if(!todos.length){el.innerHTML=`<div style="padding:10px 0;font-size:13px;color:#C8A820;opacity:.75;">${viewDateIso===realToday?'오늘 할 일을 추가해보세요 ✨':'이 날의 할 일이 없어요'}</div>`;return;}
+  el.innerHTML=todos.map(t=>`<div class="notepad-todo-row">
+    <input type="checkbox" ${t.done?'checked':''} onchange="toggleTodo(${t.id})" />
+    <input type="text" class="notepad-todo-input${t.done?' done':''}" value="${esc(t.text)}" onchange="editTodo(${t.id},this.value)" />
+    <button class="btn-icon del nd-del" onclick="delTodo(${t.id})" aria-label="삭제"><i class="ti ti-x"></i></button>
+  </div>`).join('');
+}
+
+function renderTodoEvents(){
+  const dayEvs=events.filter(e=>e.date===viewDateIso);
+  const el=document.getElementById('todo-events-of-day');
+  if(!dayEvs.length){el.innerHTML='';return;}
+  el.innerHTML=`<div style="font-size:11px;color:#9A8200;font-weight:500;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;">📅 이 날의 일정</div>`+dayEvs.map(e=>`<div class="event-item"><div class="event-dot"></div><div style="font-size:13px;color:#0C447C;flex:1;">${esc(e.text)}</div></div>`).join('');
+}
+
+let portfolios=[];let nextPId=1;
+function savePortfolio(){
+  const title=document.getElementById('m-pf-title').value.trim();if(!title)return;
+  portfolios.push({id:nextPId++,title,period:document.getElementById('m-pf-period').value,goal:document.getElementById('m-pf-goal').value,contrib:document.getElementById('m-pf-contrib').value,result:document.getElementById('m-pf-result').value,tech:document.getElementById('m-pf-tech').value,status:document.getElementById('m-pf-status').value});
+  closeModal('modal-portfolio');['m-pf-title','m-pf-period','m-pf-goal','m-pf-contrib','m-pf-result','m-pf-tech'].forEach(id=>document.getElementById(id).value='');
+  renderPortfolios();
+}
+function delPortfolio(id){portfolios=portfolios.filter(x=>x.id!==id);renderPortfolios();}
+function renderPortfolios(){
+  const el=document.getElementById('portfolio-list');
+  if(!portfolios.length){el.innerHTML='<div style="text-align:center;padding:2rem;color:#AFA9EC;font-size:14px;">🌱 프로젝트를 추가해보세요</div>';return;}
+  el.innerHTML=portfolios.map(p=>{const sc=p.status==='완료'?'tag-green':p.status==='진행중'?'tag-amber':'tag';return`<div class="portfolio-item">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:.5rem;">
+      <div style="font-size:15px;font-weight:500;color:#085041;">${esc(p.title)}</div>
+      <div style="display:flex;gap:4px;flex-shrink:0;"><span class="${sc} tag">${esc(p.status)}</span><button class="btn-icon del" onclick="delPortfolio(${p.id})" aria-label="삭제"><i class="ti ti-trash"></i></button></div>
+    </div>
+    ${p.period||p.tech?`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:.5rem;">${p.period?`<span class="tag" style="background:#E1F5EE;border-color:#9FE1CB;color:#0F6E56;">${esc(p.period)}</span>`:''} ${p.tech?`<span class="tag" style="background:#E1F5EE;border-color:#9FE1CB;color:#0F6E56;">${esc(p.tech)}</span>`:''}</div>`:''}
+    ${p.goal?`<div class="field-row"><div class="field-label" style="color:#0F6E56;">목적</div><div class="field-val" style="color:#085041;">${esc(p.goal)}</div></div>`:''}
+    ${p.contrib?`<div class="field-row"><div class="field-label" style="color:#0F6E56;">기여도</div><div class="field-val" style="color:#085041;">${esc(p.contrib)}</div></div>`:''}
+    ${p.result?`<div class="field-row"><div class="field-label" style="color:#0F6E56;">성과</div><div class="field-val" style="color:#085041;">${esc(p.result)}</div></div>`:''}
+  </div>`;}).join('');
+}
+
+let calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
+let selectedCalDate=realToday;
+let events=[];let nextEId=1;
+
+function moveMonth(d){calMonth+=d;if(calMonth>11){calMonth=0;calYear++;}if(calMonth<0){calMonth=11;calYear--;}renderCal();}
+function renderCal(){
+  const months=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+  document.getElementById('cal-title').textContent=calYear+'년 '+months[calMonth];
+  const grid=document.getElementById('cal-grid');
+  const dows=['일','월','화','수','목','금','토'];
+  let html=dows.map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  const first=new Date(calYear,calMonth,1).getDay();
+  const last=new Date(calYear,calMonth+1,0).getDate();
+  const t=new Date();const ty=t.getFullYear(),tm=t.getMonth(),td=t.getDate();
+  const eDates=new Set(events.map(e=>e.date));
+  for(let i=0;i<first;i++){const pL=new Date(calYear,calMonth,0).getDate();html+=`<div class="cal-day other-month">${pL-first+i+1}</div>`;}
+  for(let d=1;d<=last;d++){
+    const iso=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const iT=(calYear===ty&&calMonth===tm&&d===td);
+    const hE=eDates.has(iso);const hTodo=(todoStore[iso]&&todoStore[iso].length>0);const isSel=iso===selectedCalDate;
+    html+=`<div class="cal-day${iT?' today':''}${hE?' has-event':''}${hTodo?' has-todo':''}${isSel&&!iT?' selected-date':''}" onclick="selectCalDate('${iso}')">${d}</div>`;
+  }
+  const used=first+last;const rem=7-used%7;if(rem<7)for(let d=1;d<=rem;d++)html+=`<div class="cal-day other-month">${d}</div>`;
+  grid.innerHTML=html;renderCalDayDetail();
+}
+
+function selectCalDate(iso){selectedCalDate=iso;renderCal();}
+function renderCalDayDetail(){
+  const el=document.getElementById('cal-day-detail');
+  const dayEvs=events.filter(e=>e.date===selectedCalDate);
+  const dayTodos=getTodos(selectedCalDate);
+  if(!dayEvs.length&&!dayTodos.length){el.innerHTML=`<div style="text-align:center;padding:1.25rem;color:#AFA9EC;font-size:13px;">🗓️ ${fmtDate(selectedCalDate)} — 일정과 할 일이 없어요</div>`;return;}
+  let html=`<div style="font-size:12px;font-weight:500;color:#185FA5;margin-bottom:.6rem;padding:0 2px;">📅 ${fmtDate(selectedCalDate)} ${dayName(selectedCalDate)}</div>`;
+  if(dayEvs.length)html+=dayEvs.map(e=>`<div class="event-item"><div class="event-dot"></div><div style="font-size:13px;color:#0C447C;flex:1;">${esc(e.text)}</div><button class="btn-icon del" onclick="delEvent(${e.id})" aria-label="삭제"><i class="ti ti-trash"></i></button></div>`).join('');
+  if(dayTodos.length){html+=`<div style="margin-top:.5rem;">`;html+=dayTodos.map(t=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;border:1px solid #E8E0A0;background:#FFFDE7;margin-bottom:5px;"><div class="todo-dot"></div><span style="font-size:13px;color:#4A3B00;flex:1;${t.done?'text-decoration:line-through;color:#B8A830;':''}">${esc(t.text)}</span>${t.done?'<span style="font-size:11px;color:#1D9E75;">✓ 완료</span>':''}</div>`).join('');html+=`</div>`;}
+  html+=`<div style="display:flex;gap:6px;margin-top:.75rem;">
+    <button class="btn-ghost" style="border-color:#B5D4F4;color:#185FA5;font-size:11px;" onclick="openModalForDate('${selectedCalDate}')">+ 일정 추가</button>
+    <button class="btn-ghost" style="border-color:#E8E0A0;color:#7A6800;font-size:11px;" onclick="goToDateTodo('${selectedCalDate}')">✏️ 할 일 편집</button>
+  </div>`;
+  el.innerHTML=html;
+}
+
+function openModalForDate(iso){document.getElementById('m-ev-date').value=iso;openModal('modal-event');}
+function goToDateTodo(iso){viewDateIso=iso;renderTodoPage();document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-todo').classList.add('active');document.querySelector('.tab-todo').classList.add('active');}
+function saveEvent(){const text=document.getElementById('m-ev-text').value.trim();const date=document.getElementById('m-ev-date').value;if(!text||!date)return;events.push({id:nextEId++,text,date});closeModal('modal-event');document.getElementById('m-ev-text').value='';renderCal();}
+function delEvent(id){events=events.filter(e=>e.id!==id);renderCal();}
+
+let books=[];let nextBId=1;let pendingCover=null;let selectedBookId=null;let dragSrcId=null;
+function triggerCoverPick(){document.getElementById('cover-file-hidden').click();}
+function handleCoverUpload(input){if(!input.files||!input.files[0])return;const reader=new FileReader();reader.onload=e=>{pendingCover=e.target.result;document.getElementById('cover-upload-ui').innerHTML=`<img src="${pendingCover}" class="cover-preview" alt="표지"/><p style="color:#8C520A;font-size:11px;">표지 선택됨</p>`;};reader.readAsDataURL(input.files[0]);input.value='';}
+function openAddBookModal(){pendingCover=null;document.getElementById('cover-upload-ui').innerHTML=`<span style="font-size:28px;display:block;margin-bottom:4px;">📸</span><p style="color:#8C520A;">표지 이미지 클릭해서 업로드</p>`;['m-bk-title','m-bk-author'].forEach(id=>document.getElementById(id).value='');openModal('modal-book');}
+function saveBook(){const title=document.getElementById('m-bk-title').value.trim();if(!title)return;books.push({id:nextBId++,title,author:document.getElementById('m-bk-author').value,status:document.getElementById('m-bk-status').value,cover:pendingCover,color:SPINE_COLORS[books.length%SPINE_COLORS.length],stars:0,review:''});pendingCover=null;closeModal('modal-book');renderLibrary();}
+function delBook(id){books=books.filter(b=>b.id!==id);if(selectedBookId===id)selectedBookId=null;renderLibrary();}
+function setStars(bookId,n){const b=books.find(x=>x.id===bookId);if(b)b.stars=n;renderBookDetail(bookId);}
+function saveReview(bookId){const b=books.find(x=>x.id===bookId);if(!b)return;const ta=document.getElementById('review-ta-'+bookId);if(ta){b.review=ta.value;renderBookDetail(bookId);}}
+function renderBookDetail(id){
+  const panel=document.getElementById('book-detail-panel');const b=books.find(x=>x.id===id);
+  if(!b){panel.classList.remove('open');panel.innerHTML='';return;}
+  panel.classList.add('open');
+  const sc=b.status==='완독'?'tag-green':b.status==='읽는중'?'tag-amber':'tag';
+  const starsHtml=Array.from({length:5},(_,i)=>`<button class="star-btn${i<b.stars?' lit':''}" onclick="setStars(${b.id},${i+1})">★</button>`).join('');
+  panel.innerHTML=`<div class="book-detail-top">${b.cover?`<img src="${b.cover}" class="book-detail-cover" alt="${esc(b.title)}"/>`:`<div class="book-detail-cover-ph">📗</div>`}<div style="flex:1;min-width:0;"><div style="font-size:16px;font-weight:500;color:#4A3000;">${esc(b.title)}</div>${b.author?`<div style="font-size:13px;color:#8C6020;margin:.25rem 0;">${esc(b.author)}</div>`:''}<span class="${sc} tag">${esc(b.status)}</span><div class="star-row">${starsHtml}</div></div></div><div style="margin-bottom:.5rem;"><div style="font-size:12px;color:#8C6020;font-weight:500;margin-bottom:6px;">💬 감상평</div><textarea class="review-area" id="review-ta-${b.id}" placeholder="이 책에 대한 감상을 자유롭게 써보세요...">${esc(b.review)}</textarea></div><div style="display:flex;gap:6px;justify-content:flex-end;"><button class="btn-ghost" style="border-color:#E8D4B0;color:#8C520A;" onclick="saveReview(${b.id})">💾 저장</button><button class="btn-ghost" onclick="selectedBookId=null;renderLibrary()">✕ 닫기</button><button class="btn-ghost" style="color:#D85A30;" onclick="delBook(${b.id})">🗑️ 삭제</button></div>`;
+}
+function selectBook(id){selectedBookId=selectedBookId===id?null:id;if(selectedBookId)renderBookDetail(selectedBookId);else{const p=document.getElementById('book-detail-panel');p.classList.remove('open');p.innerHTML='';}document.querySelectorAll('.book-spine').forEach(el=>{el.style.outline=parseInt(el.dataset.bid)===selectedBookId?'2px solid #8C520A':'none';el.style.outlineOffset='2px';});}
+function renderLibrary(){
+  const filter=document.getElementById('shelf-filter').value;
+  const allF=filter==='all'?[...books]:books.filter(b=>b.status===filter);
+  if(selectedBookId&&allF.find(b=>b.id===selectedBookId))renderBookDetail(selectedBookId);else if(selectedBookId&&!allF.find(b=>b.id===selectedBookId)){selectedBookId=null;const p=document.getElementById('book-detail-panel');p.classList.remove('open');p.innerHTML='';}
+  const shelves=document.getElementById('library-shelves');
+  if(!allF.length){shelves.innerHTML=`<div class="shelf-section"><div class="shelf"><div class="books-row"><div class="add-book-slot" onclick="openAddBookModal()"><span style="font-size:18px;">➕</span><span>책 추가</span></div></div><div class="shelf-floor"></div></div></div>`;return;}
+  const rows=[];for(let i=0;i<allF.length;i+=6)rows.push(allF.slice(i,i+6));
+  shelves.innerHTML=rows.map((row,ri)=>{const isLast=ri===rows.length-1;const bHtml=row.map(b=>{const h=88+Math.abs((b.id*17+b.title.length*3)%38);const sel=selectedBookId===b.id?'outline:2px solid #8C520A;outline-offset:2px;':'';return b.cover?`<div class="book-spine" style="height:${h}px;${sel}" data-bid="${b.id}" onclick="selectBook(${b.id})" draggable="true" title="${esc(b.title)}"><img src="${b.cover}" alt="${esc(b.title)}"/></div>`:`<div class="book-spine" style="height:${h}px;background:${b.color};${sel}" data-bid="${b.id}" onclick="selectBook(${b.id})" draggable="true" title="${esc(b.title)}"><span class="book-spine-label">${esc(b.title)}</span></div>`;}).join('');return`<div class="shelf-section"><div class="shelf"><div class="books-row">${bHtml}${isLast?`<div class="add-book-slot" onclick="openAddBookModal()"><span style="font-size:18px;">➕</span><span>책 추가</span></div>`:''}</div><div class="shelf-floor"></div></div></div>`;}).join('');
+  attachDrag();
+}
+function attachDrag(){document.querySelectorAll('.book-spine').forEach(el=>{el.addEventListener('dragstart',e=>{dragSrcId=parseInt(el.dataset.bid);el.classList.add('dragging');e.dataTransfer.effectAllowed='move';});el.addEventListener('dragend',()=>{el.classList.remove('dragging');document.querySelectorAll('.book-spine').forEach(s=>s.classList.remove('drag-over'));});el.addEventListener('dragover',e=>{e.preventDefault();document.querySelectorAll('.book-spine').forEach(s=>s.classList.remove('drag-over'));el.classList.add('drag-over');});el.addEventListener('dragleave',()=>el.classList.remove('drag-over'));el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('drag-over');const dropId=parseInt(el.dataset.bid);if(dragSrcId===dropId)return;const si=books.findIndex(b=>b.id===dragSrcId);const di=books.findIndex(b=>b.id===dropId);if(si<0||di<0)return;const[m]=books.splice(si,1);books.splice(di,0,m);dragSrcId=null;renderLibrary();});});}
+
+let works=[];let nextWId=1;let genreFilter='all';
+function setGF(g,btn){genreFilter=g;document.querySelectorAll('.gf-btn').forEach(b=>{b.style.background='';b.style.borderColor='#CECBF6';b.style.color='#7F77DD';});btn.style.background='#FFF0F5';btn.style.borderColor='#F4C0D1';btn.style.color='#A0295A';renderWorks();}
+function saveWork(){const title=document.getElementById('m-wk-title').value.trim();if(!title)return;const pct=Math.min(100,Math.max(0,parseInt(document.getElementById('m-wk-pct').value)||0));works.push({id:nextWId++,title,cat:document.getElementById('m-wk-cat').value,pct,target:document.getElementById('m-wk-target').value,desc:document.getElementById('m-wk-desc').value,excerpt:document.getElementById('m-wk-excerpt').value});closeModal('modal-work');['m-wk-title','m-wk-target','m-wk-desc','m-wk-excerpt'].forEach(id=>document.getElementById(id).value='');document.getElementById('m-wk-pct').value='0';renderWorks();}
+function delWork(id){works=works.filter(w=>w.id!==id);renderWorks();}
+function renderWorks(){
+  const el=document.getElementById('work-list');
+  const filtered=genreFilter==='all'?works:works.filter(w=>w.cat===genreFilter);
+  if(!filtered.length){el.innerHTML='<div style="text-align:center;padding:2rem;color:#AFA9EC;font-size:14px;">🪶 글쓰기 작업을 추가해보세요</div>';return;}
+  const gs={소설:{bg:'#FBEAF0',color:'#72243E',border:'#F4C0D1',emoji:'📖'},에세이:{bg:'#EEEDFE',color:'#3C3489',border:'#CECBF6',emoji:'☕'}};
+  el.innerHTML=filtered.map(w=>{const g=gs[w.cat]||gs['소설'];return`<div class="writing-item"><div class="writing-item-header"><div class="writing-title">${esc(w.title)}</div><div style="display:flex;align-items:center;gap:4px;flex-shrink:0;"><span class="writing-genre-badge" style="background:${g.bg};color:${g.color};border:1px solid ${g.border};">${g.emoji} ${esc(w.cat)}</span><button class="btn-icon del" onclick="delWork(${w.id})" aria-label="삭제"><i class="ti ti-trash" style="color:#F4C0D1;"></i></button></div></div><div class="writing-meta">${w.target?`<span class="tag" style="background:#FFF0F5;border-color:#F4C0D1;color:#A0295A;">🎯 ${esc(w.target)}</span>`:''}<span style="font-size:12px;font-weight:500;color:#D4537E;">${w.pct}% 완료</span></div>${w.desc?`<div style="font-size:12px;color:#A0295A;">✏️ ${esc(w.desc)}</div>`:''}${w.excerpt?`<div class="writing-excerpt">${esc(w.excerpt)}</div>`:''}<div class="writing-bar-wrap"><div class="writing-bar" style="width:${w.pct}%"></div></div></div>`;}).join('');
+}
+
+renderTodoPage();renderPortfolios();renderCal();renderLibrary();renderWorks();
+document.getElementById('m-ev-date').value=realToday;
+</script>
+</body>
+</html>
